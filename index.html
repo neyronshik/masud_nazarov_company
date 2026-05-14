@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Farm Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0a1a 0%, #1a0f2e 50%, #0f0a1a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-screen.hidden {
+            display: none;
+        }
+        
+        .login-container {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 40px;
+            border-radius: 16px;
+            min-width: 300px;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        
+        .login-subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 32px;
+        }
+        
+        .login-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+        
+        .login-input:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+        
+        .login-button {
+            width: 100%;
+            background: #a855f7;
+            border: none;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .login-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .login-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 12px;
+            display: none;
+        }
+        
+        .app-screen {
+            width: 100%;
+            max-width: 1400px;
+        }
+        
+        .app-screen.hidden {
+            display: none;
+        }
+        
+        .app-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        
+        .logout-button {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+        
+        .info-box {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .btn-add-account { background: #ec4899; color: #fff; }
+        .btn-add-claim { background: #06b6d4; color: #0f172a; }
+        .btn-add-sale { background: #10b981; color: #fff; }
+        .btn-create { background: #10b981; color: #fff; }
+        .btn-delete { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 11px; }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .account-btn {
+            background: rgba(51, 65, 85, 0.4);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 8px 14px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+        
+        .account-btn.active {
+            background: rgba(168, 85, 247, 0.3);
+            border: 2px solid #a855f7;
+            color: #e9d5ff;
+        }
+        
+        .account-btn-delete {
+            position: absolute;
+            right: -8px;
+            top: -8px;
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .account-btn:hover .account-btn-delete {
+            display: flex;
+        }
+        
+        .form-container {
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        
+        .form-container.show {
+            display: block;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        
+        input, select {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .metric-card {
+            background: rgba(51, 65, 85, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .metric-card:hover {
+            background: rgba(51, 65, 85, 0.5);
+            border-color: #a855f7;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+        }
+        
+        .metric-value.green { color: #10b981; }
+        .metric-value.pink { color: #ec4899; }
+        .metric-value.purple { color: #a855f7; }
+        
+        .metric-edit {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .metric-card:hover .metric-edit {
+            opacity: 1;
+        }
+        
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(16, 185, 129, 0.2);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .trend.down {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .chart-container {
+            background: rgba(51, 65, 85, 0.3);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .summary-card {
+            background: rgba(51, 65, 85, 0.3);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 24px;
+            border-radius: 16px;
+        }
+        
+        .summary-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        
+        .summary-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+        }
+        
+        .summary-info {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+        
+        .summary-sub {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .summary-sub-item p:first-child {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .summary-sub-item p:last-child {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 4px 0 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .table-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        
+        td {
+            padding: 10px;
+            color: #cbd5e1;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        td.revenue {
+            color: #10b981;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .edit-modal.show {
+            display: flex;
+        }
+        
+        .edit-modal-content {
+            background: #1a1f3a;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 24px;
+            border-radius: 12px;
+            min-width: 300px;
+        }
+        
+        .edit-modal-content h3 {
+            margin-bottom: 16px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .edit-modal-content input {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        
+        .edit-modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .edit-modal-buttons button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-title">Analytics</div>
+            <div class="login-subtitle">Введи пароль для доступа</div>
+            <input type="password" id="passwordInput" class="login-input" placeholder="Пароль" onkeypress="if(event.key==='Enter') checkPassword()">
+            <button class="login-button" onclick="checkPassword()">Войти</button>
+            <div class="login-error" id="loginError">Неправильный пароль</div>
+        </div>
+    </div>
+
+    <!-- APP SCREEN -->
+    <div class="app-screen hidden" id="appScreen">
+        <div class="app-header-bar">
+            <h1 style="margin: 0; font-size: 24px;">Analytics Dashboard</h1>
+            <button class="logout-button" onclick="logout()">Выход</button>
+        </div>
+
+        <div class="container">
+            <!-- HEADER -->
+            <div class="header">
+                <p class="subtitle">Content Farm Sales Tracker</p>
+            </div>
+
+            <!-- INFO -->
+            <div class="info-box">
+                💡 <strong>Заявки (Claims)</strong> = люди в ТГ. <strong>Продажи (Sales)</strong> = купили МетаБокс. 
+                Кликай на Views/Followers чтобы изменить реальные числа!
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="button-group">
+                <button class="btn-add-account" onclick="toggleForm('addAccountForm')">+ Аккаунт</button>
+                <button class="btn-add-claim" onclick="toggleForm('addClaimForm')">+ Заявка</button>
+                <button class="btn-add-sale" onclick="toggleForm('addSaleForm')">+ Продажа</button>
+            </div>
+
+            <!-- ADD ACCOUNT FORM -->
+            <div id="addAccountForm" class="form-container">
+                <div class="form-grid">
+                    <input type="text" id="accountName" placeholder="Название аккаунта">
+                    <select id="accountPlatform">
+                        <option value="insta">📷 Instagram</option>
+                        <option value="tiktok">🎵 TikTok</option>
+                        <option value="youtube">▶️ YouTube</option>
+                        <option value="dzen">🔴 Дзен</option>
+                        <option value="vcru">💼 VC.RU</option>
+                        <option value="threads">🧵 Threads</option>
+                    </select>
+                    <button class="btn-create" onclick="addAccount()">Создать</button>
+                </div>
+            </div>
+
+            <!-- ADD CLAIM FORM -->
+            <div id="addClaimForm" class="form-container">
+                <div class="form-grid">
+                    <select id="claimPlatform">
+                        <option value="insta">📷 Instagram</option>
+                        <option value="tiktok">🎵 TikTok</option>
+                        <option value="youtube">▶️ YouTube</option>
+                        <option value="dzen">🔴 Дзен</option>
+                        <option value="vcru">💼 VC.RU</option>
+                        <option value="threads">🧵 Threads</option>
+                    </select>
+                    <input type="date" id="claimDate">
+                    <button class="btn-create" onclick="addClaim()">Добавить</button>
+                </div>
+            </div>
+
+            <!-- ADD SALE FORM -->
+            <div id="addSaleForm" class="form-container">
+                <div class="form-grid">
+                    <input type="date" id="saleDate">
+                    <input type="number" id="saleAmount" placeholder="Кол-во" min="1" value="1">
+                    <button class="btn-create" onclick="addSale()">Добавить</button>
+                </div>
+            </div>
+
+            <!-- ACCOUNTS LIST -->
+            <div class="button-group" id="accountsList"></div>
+
+            <!-- METRICS -->
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <!-- CHART -->
+            <div class="chart-container">
+                <h3 class="chart-title">Views Over Time (Last 30 Days)</h3>
+                <canvas id="viewsChart" width="400" height="200"></canvas>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-title">All Campaigns</div>
+                    <div class="summary-number" id="totalViews">0M</div>
+                    <div class="summary-info">Total Views</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Submissions & Sales</div>
+                    <div class="summary-sub">
+                        <div class="summary-sub-item">
+                            <p id="totalClaims">0</p>
+                            <p>Claims</p>
+                        </div>
+                        <div class="summary-sub-item">
+                            <p id="totalSales">0</p>
+                            <p>Sales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SALES TABLE -->
+            <div class="chart-container">
+                <h3 class="chart-title">💰 Продажи</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Кол-во</th>
+                                <th style="text-align: right;">Доход</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTable">
+                            <tr><td colspan="3" style="text-align: center; color: #94a3b8;">Нет продаж</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <h3 id="editTitle">Edit Value</h3>
+            <input type="number" id="editValue" placeholder="Введи число">
+            <div class="edit-modal-buttons">
+                <button class="btn-create" onclick="saveEdit()">Сохранить</button>
+                <button onclick="closeEdit()" style="background: rgba(100, 100, 100, 0.4); color: #cbd5e1;">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PASSWORD - ИЗМЕНИ НА СВОЙ!
+        const CORRECT_PASSWORD = 'metabox123';
+
+        let accounts = [];
+        let claims = [];
+        let sales = [];
+        let selectedAccount = null;
+        let editingData = null;
+
+        const platformIcons = {
+            insta: '📷',
+            tiktok: '🎵',
+            youtube: '▶️',
+            dzen: '🔴',
+            vcru: '💼',
+            threads: '🧵'
+        };
+
+        const platformNames = {
+            insta: 'Instagram',
+            tiktok: 'TikTok',
+            youtube: 'YouTube',
+            dzen: 'Дзен',
+            vcru: 'VC.RU',
+            threads: 'Threads'
+        };
+
+        // AUTH
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (password === CORRECT_PASSWORD) {
+                localStorage.setItem('authenticated', 'true');
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appScreen').classList.remove('hidden');
+                loadData();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        function logout() {
+            if (confirm('Выйти?')) {
+                localStorage.setItem('authenticated', 'false');
+                location.reload();
+            }
+        }
+
+        function checkAuth() {
+            const auth = localStorage.getItem('authenticated');
+            if (auth === 'true') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appScreen').classList.remove('hidden');
+                loadData();
+            }
+        }
+
+        // DATA
+        function loadData() {
+            const saved = localStorage.getItem('farm_analytics_data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                accounts = data.accounts || [];
+                claims = data.claims || [];
+                sales = data.sales || [];
+                if (accounts.length > 0) selectedAccount = accounts[0].id;
+            } else {
+                accounts = [
+                    { id: 1, name: 'Account 1', platform: 'insta', views: 125000, followers: 42500, data: generateChartData() },
+                    { id: 2, name: 'Account 2', platform: 'tiktok', views: 342000, followers: 89200, data: generateChartData() }
+                ];
+                selectedAccount = 1;
+            }
+            render();
+        }
+
+        function saveData() {
+            localStorage.setItem('farm_analytics_data', JSON.stringify({ accounts, claims, sales }));
+        }
+
+        function generateChartData() {
+            const data = [];
+            let baseValue = 30000;
+            for (let i = 0; i < 30; i++) {
+                baseValue += (Math.random() - 0.3) * 8000;
+                data.push({ day: i + 1, views: Math.max(10000, Math.round(baseValue)) });
+            }
+            return data;
+        }
+
+        function toggleForm(formId) {
+            document.getElementById(formId).classList.toggle('show');
+        }
+
+        function addAccount() {
+            const name = document.getElementById('accountName').value.trim();
+            const platform = document.getElementById('accountPlatform').value;
+            
+            if (!name) {
+                alert('Введи название аккаунта');
+                return;
+            }
+
+            const newAccount = {
+                id: Date.now(),
+                name,
+                platform,
+                views: 100000,
+                followers: 50000,
+                data: generateChartData()
+            };
+
+            accounts.push(newAccount);
+            selectedAccount = newAccount.id;
+            document.getElementById('accountName').value = '';
+            document.getElementById('addAccountForm').classList.remove('show');
+            saveData();
+            render();
+        }
+
+        function deleteAccount(id) {
+            if (confirm('Удалить аккаунт?')) {
+                accounts = accounts.filter(a => a.id !== id);
+                if (selectedAccount === id) {
+                    selectedAccount = accounts.length > 0 ? accounts[0].id : null;
+                }
+                saveData();
+                render();
+            }
+        }
+
+        function addClaim() {
+            const platform = document.getElementById('claimPlatform').value;
+            const date = document.getElementById('claimDate').value;
+
+            if (!date) {
+                alert('Выбери дату');
+                return;
+            }
+
+            claims.push({ id: Date.now(), platform, date });
+            document.getElementById('claimDate').value = '';
+            document.getElementById('addClaimForm').classList.remove('show');
+            saveData();
+            render();
+        }
+
+        function addSale() {
+            const date = document.getElementById('saleDate').value;
+            const amount = parseInt(document.getElementById('saleAmount').value) || 1;
+
+            if (!date || amount <= 0) {
+                alert('Проверь данные');
+                return;
+            }
+
+            sales.push({ id: Date.now(), date, amount, revenue: amount * 7347 });
+            document.getElementById('saleDate').value = '';
+            document.getElementById('saleAmount').value = '1';
+            document.getElementById('addSaleForm').classList.remove('show');
+            saveData();
+            render();
+        }
+
+        function openEdit(accountId, field, currentValue) {
+            editingData = { accountId, field, currentValue };
+            document.getElementById('editTitle').textContent = field === 'views' ? 'Просмотры (Views)' : 'Подписчики (Followers)';
+            document.getElementById('editValue').value = currentValue;
+            document.getElementById('editModal').classList.add('show');
+            setTimeout(() => document.getElementById('editValue').focus(), 100);
+        }
+
+        function saveEdit() {
+            if (!editingData) return;
+            
+            const newValue = parseInt(document.getElementById('editValue').value);
+            if (isNaN(newValue) || newValue < 0) {
+                alert('Введи правильное число');
+                return;
+            }
+
+            const account = accounts.find(a => a.id === editingData.accountId);
+            if (account) {
+                account[editingData.field] = newValue;
+                saveData();
+            }
+            
+            closeEdit();
+            render();
+        }
+
+        function closeEdit() {
+            document.getElementById('editModal').classList.remove('show');
+            editingData = null;
+        }
+
+        function getTotalViews() {
+            return accounts.reduce((sum, a) => sum + a.views, 0);
+        }
+
+        function getTrendData() {
+            const current = accounts.find(a => a.id === selectedAccount);
+            if (!current || current.data.length < 2) return { percent: 0, direction: 'up' };
+            
+            const recent = current.data.slice(-7).reduce((sum, d) => sum + d.views, 0);
+            const previous = current.data.slice(-14, -7).reduce((sum, d) => sum + d.views, 0);
+            const change = recent - previous;
+            const percent = previous > 0 ? ((change / previous) * 100).toFixed(1) : 0;
+            return { percent, direction: change >= 0 ? 'up' : 'down' };
+        }
+
+        function drawChart() {
+            const current = accounts.find(a => a.id === selectedAccount);
+            if (!current) return;
+
+            const canvas = document.getElementById('viewsChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.clientWidth;
+            const height = 200;
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const padding = 40;
+            const data = current.data;
+            const maxViews = Math.max(...data.map(d => d.views));
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+
+            ctx.fillStyle = 'transparent';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            const gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+            gradient.addColorStop(0, 'rgba(168, 85, 247, 0.6)');
+            gradient.addColorStop(1, 'rgba(168, 85, 247, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+
+            data.forEach((point, i) => {
+                const x = padding + (chartWidth / (data.length - 1)) * i;
+                const y = height - padding - (point.views / maxViews) * chartHeight;
+                ctx.lineTo(x, y);
+            });
+
+            ctx.lineTo(width - padding, height - padding);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            data.forEach((point, i) => {
+                const x = padding + (chartWidth / (data.length - 1)) * i;
+                const y = height - padding - (point.views / maxViews) * chartHeight;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+
+            for (let i = 0; i < data.length; i += Math.ceil(data.length / 8)) {
+                const x = padding + (chartWidth / (data.length - 1)) * i;
+                ctx.fillText(data[i].day, x, height - 15);
+            }
+        }
+
+        function render() {
+            const current = accounts.find(a => a.id === selectedAccount);
+
+            const accountsList = document.getElementById('accountsList');
+            accountsList.innerHTML = accounts.map(a => `
+                <button class="account-btn ${a.id === selectedAccount ? 'active' : ''}" onclick="selectAccount(${a.id})">
+                    ${platformIcons[a.platform]} ${a.name}
+                    <button class="account-btn-delete" onclick="event.stopPropagation(); deleteAccount(${a.id})">✕</button>
+                </button>
+            `).join('');
+
+            const trend = getTrendData();
+            const metricsGrid = document.getElementById('metricsGrid');
+            if (current) {
+                metricsGrid.innerHTML = `
+                    <div class="metric-card" onclick="openEdit(${current.id}, 'views', ${current.views})">
+                        <div class="metric-label">
+                            Views
+                            <span class="trend ${trend.direction === 'down' ? 'down' : ''}">
+                                ${trend.direction === 'up' ? '↗' : '↘'} ${trend.percent}%
+                            </span>
+                        </div>
+                        <div class="metric-value">${(current.views / 1000).toFixed(0)}K</div>
+                        <div class="metric-edit">Кликни чтобы изменить</div>
+                    </div>
+                    <div class="metric-card" onclick="openEdit(${current.id}, 'followers', ${current.followers})">
+                        <div class="metric-label">Followers</div>
+                        <div class="metric-value pink">${(current.followers / 1000).toFixed(1)}K</div>
+                        <div class="metric-edit">Кликни чтобы изменить</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Revenue</div>
+                        <div class="metric-value green">${(sales.reduce((s, x) => s + x.revenue, 0) / 1000).toFixed(0)}K ₽</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Conversion</div>
+                        <div class="metric-value purple">${claims.length > 0 ? ((sales.length / claims.length) * 100).toFixed(1) : '0'}%</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('totalViews').textContent = (getTotalViews() / 1000000).toFixed(1) + 'M';
+            document.getElementById('totalClaims').textContent = claims.length;
+            document.getElementById('totalSales').textContent = sales.length;
+
+            const salesTable = document.getElementById('salesTable');
+            if (sales.length === 0) {
+                salesTable.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #94a3b8;">Нет продаж</td></tr>';
+            } else {
+                salesTable.innerHTML = [...sales].reverse().map(s => `
+                    <tr>
+                        <td>${s.date}</td>
+                        <td>${s.amount}</td>
+                        <td class="revenue">${(s.revenue / 1000).toFixed(1)}K ₽</td>
+                    </tr>
+                `).join('');
+            }
+
+            drawChart();
+        }
+
+        function selectAccount(id) {
+            selectedAccount = id;
+            render();
+        }
+
+        checkAuth();
+
+        window.addEventListener('resize', () => {
+            const current = accounts.find(a => a.id === selectedAccount);
+            if (current) drawChart();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && document.getElementById('editModal').classList.contains('show')) {
+                saveEdit();
+            }
+            if (e.key === 'Escape') {
+                closeEdit();
+            }
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('claimDate').value = today;
+        document.getElementById('saleDate').value = today;
+    </script>
+</body>
+</html>
